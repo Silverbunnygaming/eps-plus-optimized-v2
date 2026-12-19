@@ -60,6 +60,30 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Add Mojang libraries repository (Gradle init script)
+        shell: bash
+        run: |
+          set -euo pipefail
+          GRADLE_HOME_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GRADLE_HOME_DIR/init.d"
+          cat > "$GRADLE_HOME_DIR/init.d/mojang-libraries.gradle" <<'EOF'
+          allprojects {
+              repositories {
+                  maven {
+                      name = "MojangLibraries"
+                      url = uri("https://libraries.minecraft.net/")
+                      metadataSources {
+                          mavenPom()
+                          artifact()
+                      }
+                      content {
+                          includeGroup("org.lwjgl")
+                      }
+                  }
+              }
+          }
+          EOF
+
       - name: Build with Gradle
         shell: bash
         working-directory: ${{ steps.extract.outputs.project_dir }}
